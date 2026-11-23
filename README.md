@@ -1,0 +1,12 @@
+# COCOA Reserva
+
+Plataforma web *mobile-first* para la gestión y reserva autónoma de equipos audiovisuales y espacios físicos del Colegio de Comunicación y Artes Contemporáneas (COCOA) de la USFQ.
+
+## Equipo
+* Ricardo Quezada
+* Nicole Salazar
+
+## Documentación del proyecto
+* [PRD — Requisitos del Producto](docs/prd/prd.md)
+* [Sistema de Diseño (`DESIGN.md`)](DESIGN.md)
+* [Brand Board visual](docs/diseno/brand-board.html)

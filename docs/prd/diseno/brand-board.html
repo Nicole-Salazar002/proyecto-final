@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand board · COCOA Reserva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root {
+  --color-primario: #b81d24;
+  --color-acento: #1d4ed8;
+  --color-texto: #141416;
+  --color-texto-secundario: #4b5563;
+  --color-fondo: #f8f9fa;
+  --color-superficie: #ffffff;
+  --color-borde: #e5e7eb;
+  --color-borde-campo: #6b7280;
+
+  --color-exito: #166534;
+  --color-exito-fondo: #dcfce7;
+  --color-info: #1e40af;
+  --color-info-fondo: #dbeafe;
+  --color-aviso: #8a4b00;
+  --color-aviso-fondo: #fef3c7;
+  --color-error: #991b1b;
+  --color-error-fondo: #fee2e2;
+  --color-neutro: #374151;
+  --color-neutro-fondo: #f3f4f6;
+
+  --fuente-titulos: "Plus Jakarta Sans", system-ui, sans-serif;
+  --fuente-texto: "Plus Jakarta Sans", system-ui, sans-serif;
+  --fuente-mono: "JetBrains Mono", monospace;
+
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+
+  --radio-control: 10px;
+  --radio-tarjeta: 16px;
+  --radio-etiqueta: 999px;
+
+  --sombra-tarjeta: 0 1px 2px rgb(20 20 22 / 0.08), 0 4px 12px rgb(20 20 22 / 0.06);
+}
+* { box-sizing: border-box; }
+html { background: var(--color-fondo); }
+body { margin: 0; background: var(--color-fondo); color: var(--color-texto); font-family: var(--fuente-texto); font-size: 16px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--fuente-titulos); font-weight: 800; margin: 0; line-height: 1.15; }
+h2, h3 { font-weight: 700; }
+p { margin: 0; }
+.pagina { max-width: 1200px; margin: 0 auto; padding: var(--espacio-7) var(--espacio-5); display: flex; flex-direction: column; gap: 64px; }
+.cabecera { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--espacio-6); align-items: end; }
+.eyebrow { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-texto-secundario); }
+.cabecera h1 { font-size: 56px; color: var(--color-primario); margin-top: var(--espacio-2); }
+.cabecera h1 span { color: var(--color-texto); }
+.concepto { font-size: 20px; margin-top: var(--espacio-4); max-width: 38ch; }
+.claves { display: flex; gap: var(--espacio-2); flex-wrap: wrap; margin-top: var(--espacio-4); }
+.clave { border: 1px solid var(--color-borde); border-radius: var(--radio-etiqueta); padding: var(--espacio-1) var(--espacio-3); font-weight: 700; font-size: 14px; background: var(--color-superficie); }
+.contexto { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-tarjeta); padding: var(--espacio-5); }
+.contexto h3 { font-size: 20px; margin-bottom: var(--espacio-2); }
+.seccion { display: flex; flex-direction: column; gap: var(--espacio-5); }
+.seccion > h2 { font-size: 32px; }
+.seccion > .sub { color: var(--color-texto-secundario); margin-top: calc(-1 * var(--espacio-3)); }
+.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--espacio-4); }
+.swatch { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-tarjeta); overflow: hidden; }
+.swatch .muestra { height: 96px; display: flex; align-items: flex-end; padding: var(--espacio-3); font-weight: 700; font-size: 14px; }
+.swatch .info { padding: var(--espacio-3) var(--espacio-4) var(--espacio-4); font-size: 14px; }
+.swatch .info b { display: block; font-size: 16px; }
+.swatch code { font-family: var(--fuente-mono); font-size: 14px; color: var(--color-texto-secundario); }
+.estados-paleta { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--espacio-3); }
+.par { border-radius: var(--radio-control); padding: var(--espacio-3); font-size: 14px; font-weight: 700; }
+.par span { display: block; font-weight: 400; font-size: 14px; margin-top: var(--espacio-1); }
+.dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espacio-5); }
+.tarjeta { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-tarjeta); padding: var(--espacio-5); }
+.escala > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--espacio-4); padding: var(--espacio-3) 0; border-bottom: 1px solid var(--color-borde); }
+.escala > div:last-child { border-bottom: none; }
+.escala small { color: var(--color-texto-secundario); font-size: 14px; white-space: nowrap; }
+.espacios { display: flex; align-items: flex-end; gap: var(--espacio-4); flex-wrap: wrap; margin-top: var(--espacio-4); }
+.espacios div { text-align: center; font-size: 14px; color: var(--color-texto-secundario); }
+.espacios i { display: block; background: var(--color-primario); margin: 0 auto var(--espacio-1); border-radius: 2px; }
+.radios { display: flex; gap: var(--espacio-4); margin-top: var(--espacio-5); flex-wrap: wrap; }
+.radios div { width: 104px; height: 68px; border: 2px solid var(--color-primario); display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--color-texto-secundario); text-align: center; }
+.componentes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espacio-5); }
+.componentes h3 { font-size: 18px; margin-bottom: var(--espacio-4); }
+.btn { min-height: 44px; padding: var(--espacio-3) var(--espacio-5); border-radius: var(--radio-control); font: inherit; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.btn-primario { background: var(--color-primario); color: #fff; border: none; }
+.btn-secundario { background: var(--color-superficie); color: var(--color-primario); border: 2px solid var(--color-primario); }
+.btn-destructivo { background: var(--color-error-fondo); color: var(--color-error); border: none; }
+.pila { display: flex; flex-direction: column; gap: var(--espacio-3); align-items: flex-start; }
+.campo { display: flex; flex-direction: column; gap: var(--espacio-2); width: 100%; }
+.campo label { font-weight: 700; font-size: 14px; }
+.campo .input { min-height: 44px; border: 1px solid var(--color-borde-campo); border-radius: var(--radio-control); padding: var(--espacio-2) var(--espacio-3); background: var(--color-superficie); font-size: 16px; }
+.campo.error .input { border: 2px solid var(--color-error); }
+.campo .msg-error { font-size: 14px; color: var(--color-error); display: flex; gap: var(--espacio-1); align-items: flex-start; }
+.equipo-card { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-tarjeta); padding: var(--espacio-4); box-shadow: var(--sombra-tarjeta); width: 100%; }
+.equipo-card h4 { margin: 0; font-family: var(--fuente-titulos); font-weight: 700; font-size: 18px; }
+.equipo-card p { font-size: 14px; color: var(--color-texto-secundario); margin-top: var(--espacio-1); }
+.equipo-card .meta { margin-top: var(--espacio-3); font-weight: 700; font-size: 14px; color: var(--color-texto); }
+.equipo-card.mantenimiento { box-shadow: none; background: var(--color-fondo); }
+.equipo-card.mantenimiento h4 { color: var(--color-texto-secundario); }
+.unidades { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espacio-2); width: 100%; }
+.unidad { min-height: 44px; border: 1px solid var(--color-borde-campo); border-radius: var(--radio-control); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--fuente-mono); font-weight: 600; font-size: 14px; background: var(--color-superficie); }
+.unidad.elegida { background: var(--color-primario); color: #fff; border-color: var(--color-primario); }
+.unidad.ocupada { color: var(--color-texto-secundario); background: var(--color-neutro-fondo); border-style: dashed; font-weight: 400; }
+.etiqueta { display: inline-flex; align-items: center; border-radius: var(--radio-etiqueta); padding: var(--espacio-1) var(--espacio-3); font-size: 14px; font-weight: 700; }
+.e-pendiente { background: var(--color-aviso-fondo); color: var(--color-aviso); }
+.e-aprobada { background: var(--color-exito-fondo); color: var(--color-exito); }
+.e-encurso { background: var(--color-info-fondo); color: var(--color-info); }
+.e-devuelta { background: var(--color-neutro-fondo); color: var(--color-neutro); }
+.e-rechazada { background: var(--color-error-fondo); color: var(--color-error); }
+.mensaje { display: flex; gap: var(--espacio-2); align-items: flex-start; border-radius: var(--radio-tarjeta); padding: var(--espacio-3) var(--espacio-4); font-size: 14px; width: 100%; }
+.m-aviso { background: var(--color-aviso-fondo); color: var(--color-aviso); }
+.m-error { background: var(--color-error-fondo); color: var(--color-error); }
+.vacia { border: 1px dashed var(--color-borde-campo); border-radius: var(--radio-tarjeta); padding: var(--espacio-4); width: 100%; display: flex; flex-direction: column; gap: var(--espacio-3); align-items: flex-start; font-size: 14px; }
+svg.ico { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.pantallas { display: grid; grid-template-columns: 380px 1fr; gap: var(--espacio-6); align-items: start; }
+.movil { background: var(--color-fondo); border: 10px solid var(--color-texto); border-radius: 36px; overflow: hidden; }
+.movil .barra { background: var(--color-texto); color: #fff; padding: var(--espacio-3) var(--espacio-4); font-family: var(--fuente-titulos); font-weight: 800; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+.movil .barra span { font-family: var(--fuente-mono); font-size: 14px; font-weight: 600; }
+.movil .cuerpo { padding: var(--espacio-4); display: flex; flex-direction: column; gap: var(--espacio-4); }
+.movil h3 { font-size: 22px; }
+.estado-reserva { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-tarjeta); padding: var(--espacio-4); display: flex; flex-direction: column; gap: var(--espacio-2); font-size: 14px; }
+.rango-box { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-control); padding: var(--espacio-3); font-size: 14px; display: flex; justify-content: space-between; }
+.rango-box strong { font-family: var(--fuente-mono); }
+.escritorio { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-tarjeta); overflow: hidden; }
+.escritorio .barra { padding: var(--espacio-3) var(--espacio-5); border-bottom: 1px solid var(--color-borde); font-family: var(--fuente-titulos); font-weight: 700; color: var(--color-primario); font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+.escritorio .barra span { font-family: var(--fuente-texto); font-weight: 400; font-size: 14px; color: var(--color-texto-secundario); }
+.escritorio .cuerpo { padding: var(--espacio-5); display: flex; flex-direction: column; gap: var(--espacio-4); }
+.filtros { display: flex; gap: var(--espacio-2); flex-wrap: wrap; }
+.filtro { border: 1px solid var(--color-borde-campo); border-radius: var(--radio-etiqueta); padding: var(--espacio-1) var(--espacio-3); font-size: 14px; }
+.filtro.activo { background: var(--color-texto); color: #fff; border-color: var(--color-texto); font-weight: 700; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; background: var(--color-texto); color: #fff; padding: var(--espacio-3); font-weight: 700; }
+td { padding: var(--espacio-3); border-top: 1px solid var(--color-borde); }
+td a { color: var(--color-acento); font-weight: 700; }
+.tono { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espacio-4); }
+.tono .si, .tono .no { border-radius: var(--radio-control); padding: var(--espacio-3) var(--espacio-4); font-size: 15px; }
+.tono .si { background: var(--color-exito-fondo); }
+.tono .no { background: var(--color-neutro-fondo); color: var(--color-neutro); margin-top: var(--espacio-2); text-decoration: line-through; text-decoration-color: rgb(55 65 81 / .5); }
+.tono b { display: block; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: var(--espacio-1); text-decoration: none; }
+.reglas ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--espacio-2); }
+.pie { font-size: 14px; color: var(--color-texto-secundario); border-top: 1px solid var(--color-borde); padding-top: var(--espacio-4); }
+@media (max-width: 900px) {
+  .cabecera, .dos, .pantallas { grid-template-columns: 1fr; }
+  .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .estados-paleta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .componentes, .tono { grid-template-columns: 1fr; }
+  .cabecera h1 { font-size: 40px; }
+  .movil { max-width: 380px; }
+  .escritorio { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Brand board · v1.0 · noviembre 2026</p>
+      <h1>COCOA <span>Reserva</span></h1>
+      <p class="concepto">Bodega audiovisual universitaria: ágil, precisa y sin ambigüedades.</p>
+      <div class="claves"><span class="clave">ágil</span><span class="clave">preciso</span><span class="clave">institucional</span></div>
+    </div>
+    <div class="contexto">
+      <h3>Quién la usa y dónde</h3>
+      <p>Estudiantes y profesores de COCOA que reservan equipos y espacios desde el móvil entre clases. Administradores de Bodega COCOA que revisan, editan y aprueban órdenes desde la computadora o el celular.</p>
+    </div>
+  </header>
+
+  <section class="seccion">
+    <h2>Color</h2>
+    <p class="sub">Rojo COCOA y negro bodega para la identidad institucional; azul solo para enlaces y foco. Todo texto cumple 4.5:1 o más.</p>
+    <div class="swatches">
+      <div class="swatch"><div class="muestra" style="background:var(--color-primario);color:#fff">Aa 6.49:1</div><div class="info"><b>Rojo COCOA</b><code>--color-primario · #B81D24</code><p>Botón primario, selección activa, marca</p></div></div>
+      <div class="swatch"><div class="muestra" style="background:var(--color-acento);color:#fff">Aa 6.70:1</div><div class="info"><b>Azul institucional</b><code>--color-acento · #1D4ED8</code><p>Enlaces y foco (3 px). Nunca en botones</p></div></div>
+      <div class="swatch"><div class="muestra" style="background:var(--color-texto);color:#fff">Aa 17.28:1</div><div class="info"><b>Negro Bodega</b><code>--color-texto · #141416</code><p>Encabezados y texto principal</p></div></div>
+      <div class="swatch"><div class="muestra" style="background:var(--color-fondo);color:var(--color-texto-secundario);border-bottom:1px solid var(--color-borde)">Aa 7.17:1</div><div class="info"><b>Gris estudio</b><code>--color-fondo · #F8F9FA</code><p>Fondo de página; texto secundario #4B5563</p></div></div>
+    </div>
+    <div class="estados-paleta">
+      <div class="par e-pendiente">Pendiente de aprobación<span>#8A4B00 sobre #FEF3C7</span></div>
+      <div class="par e-aprobada">Aprobada / Disponible<span>#166534 sobre #DCFCE7</span></div>
+      <div class="par e-encurso">En curso / Reservado<span>#1E40AF sobre #DBEAFE</span></div>
+      <div class="par e-devuelta">Devuelta / Cancelada<span>#374151 sobre #F3F4F6</span></div>
+      <div class="par e-rechazada">Rechazada / Dañado<span>#991B1B sobre #FEE2E2</span></div>
+    </div>
+  </section>
+
+  <section class="dos">
+    <div class="seccion">
+      <h2>Tipografía</h2>
+      <div class="tarjeta escala">
+        <div><span style="font-size:28px;font-weight:800">Catálogo de equipos</span><small>Plus Jakarta 800 · 28</small></div>
+        <div><span style="font-size:22px;font-weight:700">Solicitudes pendientes</span><small>Plus Jakarta 700 · 22</small></div>
+        <div><span style="font-size:18px;font-weight:700">Confirmar solicitud</span><small>Plus Jakarta 700 · 18</small></div>
+        <div><span>Cuerpo de cámara, batería y cargador.</span><small>Plus Jakarta 400 · 16</small></div>
+        <div><span style="font-family:var(--fuente-mono);font-size:14px;font-weight:600;color:var(--color-texto-secundario)">09:00–16:30 · UNIDAD #02</span><small>JetBrains Mono 600 · 14 (mínimo)</small></div>
+      </div>
+    </div>
+    <div class="seccion">
+      <h2>Espacio y forma</h2>
+      <div class="tarjeta">
+        <p>Escala de 4 px: <b>4 · 8 · 12 · 16 · 24 · 32 · 48</b></p>
+        <div class="espacios">
+          <div><i style="width:4px;height:4px"></i>4</div><div><i style="width:8px;height:8px"></i>8</div><div><i style="width:12px;height:12px"></i>12</div>
+          <div><i style="width:16px;height:16px"></i>16</div><div><i style="width:24px;height:24px"></i>24</div><div><i style="width:32px;height:32px"></i>32</div><div><i style="width:48px;height:48px"></i>48</div>
+        </div>
+        <div class="radios">
+          <div style="border-radius:var(--radio-control)">10 px<br>controles</div>
+          <div style="border-radius:var(--radio-tarjeta)">16 px<br>tarjetas</div>
+          <div style="border-radius:var(--radio-etiqueta)">píldora<br>estados</div>
+        </div>
+        <p style="margin-top:var(--espacio-4);font-size:14px;color:var(--color-texto-secundario)">Una sola sombra, solo en tarjetas de equipo o espacio seleccionables.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h2>Componentes</h2>
+    <div class="componentes">
+      <div class="tarjeta"><h3>Botones</h3><div class="pila">
+        <span class="btn btn-primario">Confirmar solicitud</span>
+        <span class="btn btn-secundario">Descargar PDF</span>
+        <span class="btn btn-destructivo">Rechazar orden</span>
+        <p style="font-size:14px;color:var(--color-texto-secundario)">44 px de alto. Un solo primario por pantalla.</p>
+      </div></div>
+
+      <div class="tarjeta"><h3>Campos</h3><div class="pila">
+        <div class="campo"><label>Correo institucional</label><div class="input">camila@estud.usfq.edu.ec</div></div>
+        <div class="campo error"><label>Horario de retiro (24 h)</label><div class="input">17:30</div>
+          <p class="msg-error"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5.5v5.5M10 13.5v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>El último retiro en bodega es a las 17:00.</p></div>
+      </div></div>
+
+      <div class="tarjeta"><h3>Etiquetas de estado</h3><div class="pila">
+        <span class="etiqueta e-pendiente">Pendiente de aprobación</span>
+        <span class="etiqueta e-aprobada">Aprobada</span>
+        <span class="etiqueta e-encurso">En curso</span>
+        <span class="etiqueta e-devuelta">Devuelta</span>
+        <span class="etiqueta e-rechazada">Rechazada</span>
+      </div></div>
+
+      <div class="tarjeta"><h3>Tarjeta de equipo</h3><div class="pila">
+        <div class="equipo-card"><h4>Cámara Sony PXW-FS5</h4><p>Cuerpo, batería BP-U60, cargador y maleta.</p><p class="meta">Disponible · Unidad #02 seleccionada</p></div>
+        <div class="equipo-card mantenimiento"><h4>Kit Meta Quest / Oculus #01</h4><p>Visor VR y controles táctiles.</p><p class="meta" style="color:var(--color-aviso)">En mantenimiento</p></div>
+      </div></div>
+
+      <div class="tarjeta"><h3>Selector de unidad</h3><div class="pila">
+        <div class="unidades">
+          <span class="unidad ocupada">#01</span>
+          <span class="unidad elegida">#02</span>
+          <span class="unidad">#03</span>
+          <span class="unidad">#04</span>
+        </div>
+        <p style="font-size:14px;color:var(--color-texto-secundario)">Unidades numeradas por modelo; ocupadas deshabilitadas.</p>
+      </div></div>
+
+      <div class="tarjeta"><h3>Mensajes</h3><div class="pila">
+        <div class="mensaje m-aviso"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5.5v5.5M10 13.5v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><p>Solicitud enviada como Pendiente de aprobación. Espera el correo antes de retirar.</p></div>
+        <div class="mensaje m-error"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5.5v5.5M10 13.5v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><p>Esta unidad ya fue aprobada en ese horario. Elige otra.</p></div>
+        <div class="vacia"><p>No hay equipos disponibles en ese horario.</p><span class="btn btn-secundario">Cambiar fechas</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h2>Pantallas de ejemplo</h2>
+    <p class="sub">El estudiante filtra por fecha y arma su orden en el móvil; el administrador revisa y aprueba en escritorio.</p>
+    <div class="pantallas">
+      <div class="movil">
+        <div class="barra">COCOA Reserva <span>ES | EN</span></div>
+        <div class="cuerpo">
+          <div class="estado-reserva"><span class="etiqueta e-pendiente" style="align-self:flex-start">Pendiente de aprobación</span>
+            <p><b>Orden #RES-0148 enviada.</b> Espera el correo de Bodega COCOA antes de retirar.</p></div>
+          <div class="rango-box"><span>Retiro: <strong>mar 24 nov · 09:00</strong></span><span>Dev: <strong>16:30</strong></span></div>
+          <h3>Disponibles en tu horario</h3>
+          <div class="equipo-card"><h4>Cámara Sony PXW-FS5</h4><p>8 unidades · Selecciona unidad libre</p><p class="meta">Unidad #02 agregada al carrito</p></div>
+          <div class="equipo-card"><h4>Estudio de TV Miguel de Santiago</h4><p>Espacio físico · Rodaje multicámara</p><p class="meta">Disponible</p></div>
+          <div class="equipo-card mantenimiento"><h4>Kit Meta Quest / Oculus #01</h4><p>En revisión técnica</p><p class="meta" style="color:var(--color-aviso)">En mantenimiento</p></div>
+        </div>
+      </div>
+
+      <div class="escritorio">
+        <div class="barra">Solicitudes de reserva <span>Bodega COCOA · Lunes a viernes 08:30–17:20</span></div>
+        <div class="cuerpo">
+          <div class="filtros"><span class="filtro activo">Todas · 14</span><span class="filtro">Pendientes · 5</span><span class="filtro">Aprobadas · 6</span><span class="filtro">En curso · 3</span></div>
+          <table>
+            <thead><tr><th>Solicitante</th><th>Ítems</th><th>Horario (24 h)</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#">Camila Andrade</a></td><td>Sony PXW-FS5 #02 + Estudio TV</td><td>mar 24 nov · 09:00–16:30</td><td><span class="etiqueta e-pendiente">Pendiente de aprobación</span></td></tr>
+              <tr><td><a href="#">Mateo Viteri</a></td><td>Kit Meta Quest #03</td><td>mar 24 nov · 10:00–13:00</td><td><span class="etiqueta e-aprobada">Aprobada</span></td></tr>
+              <tr><td><a href="#">Prof. Elena Ruiz</a></td><td>Estudio de Podcast</td><td>mar 24 nov · 14:00–17:00</td><td><span class="etiqueta e-encurso">En curso</span></td></tr>
+              <tr><td><a href="#">Sebastián Mora</a></td><td>Trípode Manfrotto #05</td><td>lun 23 nov · 08:30–12:00</td><td><span class="etiqueta e-devuelta">Devuelta</span></td></tr>
+            </tbody>
+          </table>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <span class="btn btn-primario">Aprobar orden completa</span>
+            <span class="btn btn-secundario">Editar carrito</span>
+            <span class="btn btn-destructivo">Rechazar orden</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h2>Tono de voz</h2>
+    <div class="tono">
+      <div><div class="si"><b>Así sí</b>Solicitud enviada como Pendiente de aprobación. Espera el correo de Bodega COCOA antes de retirar.</div><div class="no"><b>Así no</b>¡Tu reserva está lista! Pasa por bodega cuando quieras.</div></div>
+      <div><div class="si"><b>Así sí</b>Los retiros son de lunes a viernes entre 08:30 y 17:00 (formato 24 h).</div><div class="no"><b>Así no</b>Disponible de 8:30 a 5:00.</div></div>
+      <div><div class="si"><b>Así sí</b>Puedes cancelar sin penalización hasta 1 hora antes del retiro.</div><div class="no"><b>Así no</b>Error 403: política de cancelación violada.</div></div>
+    </div>
+  </section>
+
+  <section class="dos">
+    <div class="seccion reglas"><h2>Reglas</h2><div class="tarjeta"><ul>
+      <li>El estado de la reserva siempre visible, con texto exacto y nunca solo color.</li>
+      <li>Un solo botón primario por pantalla.</li>
+      <li>Zonas táctiles de 44 px mínimo y foco visible de 3 px en azul.</li>
+      <li>Todo horario en formato de 24 horas y texto mínimo de 14 px.</li>
+    </ul></div></div>
+    <div class="seccion reglas"><h2>No hacemos</h2><div class="tarjeta"><ul>
+      <li>Librerías de UI o de CSS (Tailwind, Bootstrap, MUI).</li>
+      <li>Animaciones, degradados o sombras fuera de la tarjeta de equipo/espacio.</li>
+      <li>Botón público de «Crear cuenta» ni correos personales.</li>
+      <li>Emojis ni iconos de librerías externas: solo SVG en línea mínimos.</li>
+    </ul></div></div>
+  </section>
+
+  <p class="pie">Las mismas decisiones, en texto y como variables CSS, están en <code>DESIGN.md</code>, en la raíz del repositorio.</p>
+</div>
+</body>
+</html>
