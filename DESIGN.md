@@ -1,6 +1,6 @@
 # DESIGN.md — COCOA Reserva
 
-Sistema de diseño y guía de estilo del frontend (`client/`). Léelo antes de crear o modificar cualquier pantalla o componente. Si una especificación del PRD contradice este archivo, manda el PRD y debe actualizarse este archivo en el mismo commit. Fuente visual: [docs/diseno/brand-board.html](docs/diseno/brand-board.html).
+Sistema de diseño y guía de estilo del frontend (`client/`). Léelo antes de crear o modificar cualquier pantalla o componente. Si una especificación del PRD contradice este archivo, manda el PRD y debe actualizarse este archivo en el mismo commit. Fuente visual: [docs/prd/diseno/brand-board.html](docs/prd/diseno/brand-board.html).
 
 ## Concepto
 
@@ -121,3 +121,63 @@ Estas variables van en `client/src/styles/tokens.css` y se importan una sola vez
 
   --sombra-tarjeta: 0 1px 2px rgb(20 20 22 / 0.08), 0 4px 12px rgb(20 20 22 / 0.06);
 }
+```
+
+## Componentes
+
+- **Botones:** altura mínima de `44 px`, texto de acción específico y un solo botón primario por pantalla. Usa el rojo institucional solo para la acción principal; las acciones destructivas se distinguen claramente y piden confirmación cuando puedan cancelar una operación o afectar datos.
+- **Campos:** etiqueta visible asociada al control, borde de `--color-borde-campo` y ayuda junto al campo cuando haga falta. Los errores aparecen en texto, explican cómo corregirlos y no dependen solo del color.
+- **Filtros de disponibilidad:** permiten elegir fecha y hora de retiro y devolución en formato de 24 horas, con intervalos de 30 minutos. Indican los límites horarios y actualizan la lista según la disponibilidad real.
+- **Tarjetas de equipo y espacio:** muestran nombre/modelo, foto disponible, descripción breve, disponibilidad para el rango elegido y, cuando corresponda, componentes del kit y selector de unidades numeradas. La sombra única se reserva para elementos seleccionables.
+- **Selector de unidad:** presenta el número de cada unidad; las no disponibles se muestran deshabilitadas y las seleccionadas tienen una señal visual y textual que no depende únicamente del color.
+- **Carrito:** resume cada equipo, unidad o espacio y el rango reservado; permite revisar y quitar elementos antes de enviar. Las notas o el motivo de reserva se muestran como texto del usuario, no como etiquetas de estado.
+- **Estados y mensajes:** usa las etiquetas de estado definidas abajo con su texto exacto. Los estados de carga, lista vacía, error, envío y confirmación tienen mensajes explícitos y una acción siguiente cuando aplique.
+- **Panel administrativo:** organiza solicitudes en una lista o tabla con solicitante, ítems, horario y estado. Mantiene visibles las acciones de revisar, editar, aprobar o rechazar la orden completa, sin presentar una solicitud pendiente como aprobada.
+
+## Datos y textos de interfaz
+
+El PRD es la fuente de verdad para reglas y alcance. No inventes disponibilidad, datos de inventario, componentes de kits, nombres de espacios, fechas, resultados de aprobación ni información académica. Si un dato no está disponible, indícalo claramente o deja el campo fuera de la interfaz.
+
+| Dato | Presentación |
+| --- | --- |
+| Equipo o espacio | Nombre y descripción; una o dos fotografías si existen |
+| Kit | Componentes conocidos, en lista legible |
+| Unidad numerada | Número con formato `#01`, `#02`; JetBrains Mono |
+| Reserva | Rango de retiro y devolución en formato de 24 horas; notas del solicitante cuando existan |
+| Disponibilidad | Solo unidades libres para el rango seleccionado; los elementos en mantenimiento son visibles, pero no reservables |
+| Estado de solicitud | Uno de los seis estados exactos: `Pendiente de aprobación`, `Aprobada`, `En curso`, `Devuelta`, `Rechazada` o `Cancelada` |
+| Horarios operativos | Lunes a viernes; retiro entre `08:30` y `17:00`. Señala cualquier excepción configurada sin ocultarla |
+
+Usa español claro por defecto y conserva el selector de idioma español/inglés en la interfaz. Mantén consistentes los mismos nombres de estados en catálogo, detalle, correo y panel administrativo. Los datos personales y académicos solo se muestran a quien los necesita para completar su tarea.
+
+## Tono de voz
+
+- **Directo y preciso:** explica qué ocurrió, cuál es el estado y qué puede hacer la persona.
+- **Institucional y cordial:** trata al usuario con respeto, sin jerga técnica, regaños ni familiaridad excesiva.
+- **Transparente:** una solicitud enviada está pendiente hasta que un administrador la apruebe.
+- **Accionable:** acompaña errores y estados vacíos con un próximo paso claro.
+- **Consistente:** escribe horarios en 24 horas, fechas sin ambigüedad y nombres de estado con la misma capitalización.
+
+Ejemplos:
+
+- Sí: «Solicitud enviada como Pendiente de aprobación. Espera el correo de Bodega COCOA antes de retirar».
+- Sí: «No hay unidades disponibles en ese horario. Cambia las fechas para consultar otras opciones».
+- No: «¡Tu reserva está lista! Pasa por bodega cuando quieras» (la solicitud podría seguir pendiente).
+- No: «Error 403» (no explica el problema ni cómo resolverlo).
+
+## Accesibilidad
+
+- Cumple contraste mínimo de `4.5:1` para texto y no uses el color como único medio para comunicar estados, errores o selección.
+- Todo control es operable con teclado y muestra foco visible de `3 px`; conserva el orden lógico de navegación.
+- Usa HTML semántico, etiquetas asociadas a sus campos, nombres accesibles para controles y texto alternativo descriptivo para imágenes informativas. Los iconos decorativos se ocultan a tecnologías de asistencia.
+- Anuncia cambios importantes de estado y errores de formulario de manera accesible; vincula cada mensaje de error con su campo.
+- Mantén objetivos táctiles de al menos `44 × 44 px`, texto de al menos `14 px` y diseño adaptable sin desplazamiento horizontal de la página en móvil.
+- Respeta la preferencia del sistema para reducir movimiento; evita depender de animaciones para comunicar información.
+
+## No hacemos
+
+- No añadimos frameworks de UI/CSS (por ejemplo Tailwind, Bootstrap o MUI), degradados, animaciones decorativas ni sombras adicionales a la definida para tarjetas seleccionables.
+- No inventamos datos, disponibilidad, componentes de kits, reglas ni resultados; no mostramos una solicitud pendiente como aprobada.
+- No ofrecemos auto-registro público ni usamos correos personales para cuentas institucionales.
+- No comunicamos estados o errores solo con color, iconos o códigos técnicos; no usamos texto menor de `14 px` ni horarios de 12 horas.
+- No usamos emojis ni dependencias de iconos externas; si se necesita un icono, usa un SVG en línea accesible o decorativo según corresponda.

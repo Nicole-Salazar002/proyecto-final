@@ -20,6 +20,8 @@ La plataforma web actual de préstamos audiovisuales de COCOA (`EZ Rent Out`) pr
 
 ## 3. Alcance del MVP
 
+**Revisión intermedia — 2 de diciembre de 2026:** se demostrará el flujo de reserva (consultar disponibilidad, armar y enviar una solicitud) y su gestión manual por administración (revisar, editar, aprobar o rechazar). Los correos transaccionales se dispararán por cambios manuales de estado. Los recordatorios y demás tareas programadas quedan para la entrega final de diciembre.
+
 1. Iniciar sesión exclusivamente con correo institucional (`@estud.usfq.edu.ec` o `@usfq.edu.ec`) y contraseña, con flujo de activación y recuperación de clave por correo sin auto-registro público.
 2. Alternar el idioma de toda la interfaz entre español (por defecto) e inglés para estudiantes de intercambio.
 3. Filtrar el catálogo por rango de fechas y horas en formato de 24 horas (bloques de 30 minutos) para mostrar únicamente disponibilidad real.
@@ -45,7 +47,7 @@ La plataforma web actual de préstamos audiovisuales de COCOA (`EZ Rent Out`) pr
 8. **Límite de reservas simultáneas y persistencia del carrito:** No existe límite de reservas activas simultáneas por usuario, y el carrito en proceso de armado permanece activo durante 1 hora antes de liberarse por inactividad.
 9. **Aprobación por orden completa y bloqueo de disponibilidad:** El administrador aprueba o rechaza la solicitud completa (pudiendo eliminar o reasignar ítems del carrito antes de aprobar); mientras la orden está en *Pendiente de aprobación*, los ítems siguen visibles en el catálogo, y al pasar a *Aprobada* quedan bloqueados en ese rango horario.
 10. **Cancelación por el usuario:** El usuario puede cancelar una reserva hasta 1 hora antes de la hora programada de retiro, lo que libera la disponibilidad y envía una notificación por correo al administrador.
-11. **Tolerancia de retiro y sanción por retraso:** El usuario dispone de una tolerancia de 15 a 30 minutos desde la hora pactada para retirar en bodega; si no devuelve a tiempo, a los 30 minutos de retraso recibe un correo de alerta y el administrador puede aplicar un bloqueo de cuenta de 2 semanas (14 días).
+11. **Tolerancia de retiro y sanción por retraso:** El usuario dispone de 30 minutos desde la hora pactada para retirar en bodega. Si no retira dentro de esa tolerancia, el administrador cierra la solicitud como `Cancelada` con el motivo `No retirado`. Si no devuelve a tiempo, al cumplirse 30 minutos de retraso recibe un correo de alerta y el administrador puede aplicar un bloqueo de cuenta de 2 semanas (14 días).
 12. **Notificaciones programadas:** El sistema envía un correo recordatorio al usuario 10 minutos antes de la hora programada de retiro, además de los correos automáticos por creación, aprobación, rechazo, cancelación y retraso de 30 minutos.
 13. **Estados de inventario y visibilidad:** El usuario visualiza 3 estados (`Disponible`, `Reservado` y `En mantenimiento`, este último visible en catálogo pero no reservable); el administrador gestiona 5 estados (`Disponible`, `Reservado`, `En mantenimiento`, `Dañado` y `Extraviado`, ocultando los dos últimos al usuario). El estado `En mantenimiento` solo se levanta manualmente y envía un recordatorio mensual al administrador.
 14. **Estados del ciclo de vida de una reserva (6 estados):** Toda solicitud transita exclusivamente por: `Pendiente de aprobación`, `Aprobada`, `En curso`, `Devuelta`, `Rechazada` y `Cancelada`.
@@ -65,15 +67,15 @@ La plataforma web actual de préstamos audiovisuales de COCOA (`EZ Rent Out`) pr
 
 | # | Fecha | Decisión | Cambió o confirmó |
 | --- | --- | --- | --- |
-| D1 | Nov 2026 | Se requieren mínimo 2 cuentas de administrador (`Luis Daniel` y `Bodega COCOA`) | Corrige los resúmenes previos que asumían un único administrador |
-| D2 | Nov 2026 | Se aprueba la orden completa (no ítem por ítem), pero el administrador puede editar los ítems del carrito antes de aprobar | Aclara la duda del Avance #1 sobre aprobación parcial vs. total |
-| D3 | Nov 2026 | Equipos de alto valor ($500+) tienen unidades numeradas (`#01`, `#02`…); se muestran agrupados en una tarjeta por modelo y el usuario elige la unidad disponible | Define la estructura del catálogo y evita tarjetas duplicadas |
-| D4 | Nov 2026 | El flujo inicia filtrando por fecha y hora (tipo Airbnb) en formato 24 h (`08:30`–`17:20`, último retiro `17:00`, bloques de 30 min y margen de 30 min) | Confirma y precisa los horarios y reglas de revisión entre préstamos |
-| D5 | Nov 2026 | Sin anticipación mínima, duración máxima de 1 semestre, sin renovaciones y sin límite de reservas simultáneas | Resuelve todas las dudas temporales planteadas en el Avance #1 |
-| D6 | Nov 2026 | Cancelación permitida hasta 1 hora antes; tolerancia de retiro de 15–30 min; bloqueo de 2 semanas por devolución tardía | Define políticas concretas de puntualidad y sanciones |
-| D7 | Nov 2026 | `En mantenimiento` sí es visible para estudiantes (no reservable), mientras `Dañado` y `Extraviado` son exclusivos del panel administrador | Corrige la suposición previa de ocultar todos los equipos no disponibles |
-| D8 | Nov 2026 | Cada reserva aprobada genera un comprobante PDF para bodega/guardias y al cierre de semestre se exporta un reporte Excel (`.xlsx`) | Confirma los entregables operativos sin integración directa con guardias |
-| D9 | Nov 2026 | Interfaz en español con opción de cambio a inglés y diseño *mobile-first* con colores institucionales COCOA / USFQ (rojo, negro y blanco) | Nuevo requerimiento de idioma y lineamiento visual oficial |
+| D1 | 11 de noviembre de 2026 | Se requieren mínimo 2 cuentas de administrador (`Luis Daniel` y `Bodega COCOA`) | Corrige los resúmenes previos que asumían un único administrador |
+| D2 | 11 de noviembre de 2026 | Se aprueba la orden completa (no ítem por ítem), pero el administrador puede editar los ítems del carrito antes de aprobar | Aclara la duda del Avance #1 sobre aprobación parcial vs. total |
+| D3 | 11 de noviembre de 2026 | Equipos de alto valor ($500+) tienen unidades numeradas (`#01`, `#02`…); se muestran agrupados en una tarjeta por modelo y el usuario elige la unidad disponible | Define la estructura del catálogo y evita tarjetas duplicadas |
+| D4 | 11 de noviembre de 2026 | El flujo inicia filtrando por fecha y hora (tipo Airbnb) en formato 24 h (`08:30`–`17:20`, último retiro `17:00`, bloques de 30 min y margen de 30 min) | Confirma y precisa los horarios y reglas de revisión entre préstamos |
+| D5 | 11 de noviembre de 2026 | Sin anticipación mínima, duración máxima de 1 semestre, sin renovaciones y sin límite de reservas simultáneas | Resuelve todas las dudas temporales planteadas en el Avance #1 |
+| D6 | 11 de noviembre de 2026 | Cancelación permitida hasta 1 hora antes; tolerancia de retiro fijada en 30 minutos; bloqueo de 2 semanas por devolución tardía | Define políticas concretas de puntualidad y sanciones |
+| D7 | 11 de noviembre de 2026 | `En mantenimiento` sí es visible para estudiantes (no reservable), mientras `Dañado` y `Extraviado` son exclusivos del panel administrador | Corrige la suposición previa de ocultar todos los equipos no disponibles |
+| D8 | 11 de noviembre de 2026 | Cada reserva aprobada genera un comprobante PDF para bodega/guardias y al cierre de semestre se exporta un reporte Excel (`.xlsx`) | Confirma los entregables operativos sin integración directa con guardias |
+| D9 | 11 de noviembre de 2026 | Interfaz en español con opción de cambio a inglés y diseño *mobile-first* con colores institucionales COCOA / USFQ (rojo, negro y blanco) | Nuevo requerimiento de idioma y lineamiento visual oficial |
 
 ## 7. Supuestos y preguntas abiertas
 
@@ -84,7 +86,7 @@ La plataforma web actual de préstamos audiovisuales de COCOA (`EZ Rent Out`) pr
 | S3 | ¿Qué equipos fijos específicos tienen horario extendido hasta las `04:00`? | Se incluirá una configuración por ítem (`horario_extendido_hasta`) editable por el administrador, manteniendo `08:30`–`17:20` por defecto |
 | S4 | ¿Cuál es el calendario exacto de feriados académicos del semestre actual? | Se habilitará un gestor de fechas bloqueadas/feriados para el administrador además del bloqueo automático de sábados y domingos |
 | S5 | ¿Cómo se calcula matemáticamente el indicador de confiabilidad del estudiante en el panel administrativo? | Se calculará sobre base 100 descontando puntos automáticamente cada vez que el administrador registre un incidente de retraso, daño o extravío en el perfil del usuario |
-| S6 | ¿El bloqueo de 2 semanas se levanta automáticamente al cumplirse los 14 días o requiere acción manual del administrador, y la tolerancia de retiro se fija en 15 o 30 minutos? | Se registrará `bloqueado_hasta = fecha_actual + 14 días` con levantamiento automático al vencer y opción de desbloqueo manual, y se usará 30 minutos como límite máximo de tolerancia |
+| S6 | ¿El bloqueo de 2 semanas se levanta automáticamente al cumplirse los 14 días o requiere acción manual del administrador? | Se registrará `bloqueado_hasta = fecha_actual + 14 días` con levantamiento automático al vencer y opción de desbloqueo manual |
 | S7 | ¿Qué cuenta o servicio SMTP/API se usará para enviar los correos transaccionales institucionales? | Se integrará un servicio transaccional gratuito/económico (como Resend o SMTP institucional) con remitente configurable |
 
 ## 8. Épicas del MVP

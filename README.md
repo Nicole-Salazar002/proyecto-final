@@ -7,6 +7,6 @@ Plataforma web *mobile-first* para la gestión y reserva autónoma de equipos au
 * Nicole Salazar
 
 ## Documentación del proyecto
-* [PRD — Requisitos del Producto](docs/prd/prd.md)
+* [PRD — Requisitos del Producto](docs/prd/PRD.md)
 * [Sistema de Diseño (`DESIGN.md`)](DESIGN.md)
-* [Brand Board visual](docs/diseno/brand-board.html)
+* [Brand Board visual](docs/prd/diseno/brand-board.html)
