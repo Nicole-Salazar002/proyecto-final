@@ -138,6 +138,8 @@ Estas variables van en `client/src/styles/tokens.css` y se importan una sola vez
 
 El PRD es la fuente de verdad para reglas y alcance. No inventes disponibilidad, datos de inventario, componentes de kits, nombres de espacios, fechas, resultados de aprobación ni información académica. Si un dato no está disponible, indícalo claramente o deja el campo fuera de la interfaz.
 
+Para nombres e imágenes de productos del prototipo, usa la copia depurada de [docs/catalogo_demo_estudiantes/](docs/catalogo_demo_estudiantes/README.md). Es material de referencia visual: sus etiquetas de unidad son ejemplos y no representan inventario ni disponibilidad en tiempo real. No uses números de serie, identificadores internos, precios de compra ni fechas de adquisición.
+
 | Dato | Presentación |
 | --- | --- |
 | Equipo o espacio | Nombre y descripción; una o dos fotografías si existen |
