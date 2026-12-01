@@ -132,7 +132,7 @@ Los puntos siguientes describen el MVP completo; la tabla anterior indica qué p
 
 **Restricciones:**
 
-- Revisión funcional intermedia con el cliente en clase el **2 de diciembre de 2026** y entrega final al cierre del semestre en diciembre de 2026.
+- Revisión funcional intermedia con el cliente en clase el **2 de diciembre de 2026** y entrega final al cierre del semestre en diciembre de 2026. El corte exacto de la revisión intermedia está en **§3.1**.
 - Diseño prioritario *mobile-first* probado en teléfonos móviles y escritorio con identidad COCOA / USFQ (rojo, negro y blanco) e interfaz en español/inglés.
 - Presupuesto operativo mensual máximo de **$150 USD** indicado por el cliente, desplegado en servicios externos fuera de TI de la USFQ.
 
