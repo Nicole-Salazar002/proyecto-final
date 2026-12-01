@@ -1,6 +1,6 @@
 # PRD — COCOA Reserva
 
-- **Versión:** 1.0 · 23 de noviembre de 2026
+- **Versión:** 1.1 · 30 de noviembre de 2026
 - **Equipo:** Ricardo Quezada, Nicole Salazar
 - **Cliente:** Bodega COCOA — Colegio de Comunicación y Artes Contemporáneas, USFQ (Santiago y Luis Daniel)
 - **Fuentes:** 5 resúmenes de entrevistas iniciales (D2L) y sesión de preguntas y respuestas en clase con Santiago (noviembre 2026)
@@ -20,7 +20,30 @@ La plataforma web actual de préstamos audiovisuales de COCOA (`EZ Rent Out`) pr
 
 ## 3. Alcance del MVP
 
-**Revisión intermedia — 2 de diciembre de 2026:** se demostrará el flujo de reserva (consultar disponibilidad, armar y enviar una solicitud) y su gestión manual por administración (revisar, editar, aprobar o rechazar). Los correos transaccionales se dispararán por cambios manuales de estado. Los recordatorios y demás tareas programadas quedan para la entrega final de diciembre.
+### 3.1 Qué estará listo el 2 de diciembre de 2026
+
+La revisión funcional intermedia con el cliente demuestra el flujo completo de una reserva y su gestión manual. Este es el corte comprometido:
+
+| Entregable | 2 dic 2026 | Entrega final (dic 2026) |
+| --- | --- | --- |
+| Inicio de sesión institucional, activación y recuperación de clave | Sí | Sí |
+| Catálogo con filtro por fecha y hora, disponibilidad real y tarjetas agrupadas por modelo | Sí | Sí |
+| Selección de unidades numeradas y espacios, incluidos los exclusivos de profesores | Sí | Sí |
+| Carrito multi-ítem con notas y persistencia de 1 hora | Sí | Sí |
+| Envío de solicitud con estado explícito `Pendiente de aprobación` | Sí | Sí |
+| Panel administrativo para revisar el perfil, editar el carrito y aprobar o rechazar la orden completa | Sí | Sí |
+| Correos transaccionales por cambio de estado (envío, aprobación, rechazo y cancelación) | Sí, disparados por la acción manual del administrador | Sí, automáticos |
+| Selector de idioma español/inglés | Sí | Sí |
+| Gestión básica de inventario y usuarios (altas, edición, estados y registro de incidentes) | Sí | Sí, completa |
+| Bloqueo manual de 2 semanas por devolución tardía | Sí | Sí, con vencimiento automático a los 14 días |
+| Recordatorios programados: 10 minutos antes del retiro, alerta a los 30 minutos de retraso y recordatorio mensual de mantenimiento | No | Sí |
+| Comprobante PDF por orden aprobada | No | Sí |
+| Reporte semestral en Excel (`.xlsx`) | No | Sí |
+| Administración avanzada de usuarios e inventario (historial completo, reportes y depuración) | No | Sí |
+
+**Fuera del corte del 2 de diciembre:** los procesos programados, el comprobante PDF, el reporte Excel y la administración avanzada se completan para la entrega final. El flujo de reserva y la aprobación manual se consideran terminados solo cuando funcionan de punta a punta en móvil y escritorio.
+
+Los puntos siguientes describen el MVP completo; la tabla anterior indica qué parte se demuestra en la revisión intermedia.
 
 1. Iniciar sesión exclusivamente con correo institucional (`@estud.usfq.edu.ec` o `@usfq.edu.ec`) y contraseña, con flujo de activación y recuperación de clave por correo sin auto-registro público.
 2. Alternar el idioma de toda la interfaz entre español (por defecto) e inglés para estudiantes de intercambio.
@@ -47,7 +70,7 @@ La plataforma web actual de préstamos audiovisuales de COCOA (`EZ Rent Out`) pr
 8. **Límite de reservas simultáneas y persistencia del carrito:** No existe límite de reservas activas simultáneas por usuario, y el carrito en proceso de armado permanece activo durante 1 hora antes de liberarse por inactividad.
 9. **Aprobación por orden completa y bloqueo de disponibilidad:** El administrador aprueba o rechaza la solicitud completa (pudiendo eliminar o reasignar ítems del carrito antes de aprobar); mientras la orden está en *Pendiente de aprobación*, los ítems siguen visibles en el catálogo, y al pasar a *Aprobada* quedan bloqueados en ese rango horario.
 10. **Cancelación por el usuario:** El usuario puede cancelar una reserva hasta 1 hora antes de la hora programada de retiro, lo que libera la disponibilidad y envía una notificación por correo al administrador.
-11. **Tolerancia de retiro y sanción por retraso:** El usuario dispone de 30 minutos desde la hora pactada para retirar en bodega. Si no retira dentro de esa tolerancia, el administrador cierra la solicitud como `Cancelada` con el motivo `No retirado`. Si no devuelve a tiempo, al cumplirse 30 minutos de retraso recibe un correo de alerta y el administrador puede aplicar un bloqueo de cuenta de 2 semanas (14 días).
+11. **Tolerancia de retiro y sanción por retraso:** La tolerancia de retiro es única y de **30 minutos** desde la hora pactada; no existe un corte intermedio a los 15 minutos ni una ventana de 15 a 30 minutos. Si el usuario no retira dentro de esos 30 minutos, el administrador cierra la solicitud como `Cancelada` con el motivo `No retirado` y libera los ítems. Para la devolución, al cumplirse 30 minutos de retraso se envía un correo de alerta y el administrador puede aplicar un bloqueo de cuenta de 2 semanas (14 días calendario).
 12. **Notificaciones programadas:** El sistema envía un correo recordatorio al usuario 10 minutos antes de la hora programada de retiro, además de los correos automáticos por creación, aprobación, rechazo, cancelación y retraso de 30 minutos.
 13. **Estados de inventario y visibilidad:** El usuario visualiza 3 estados (`Disponible`, `Reservado` y `En mantenimiento`, este último visible en catálogo pero no reservable); el administrador gestiona 5 estados (`Disponible`, `Reservado`, `En mantenimiento`, `Dañado` y `Extraviado`, ocultando los dos últimos al usuario). El estado `En mantenimiento` solo se levanta manualmente y envía un recordatorio mensual al administrador.
 14. **Estados del ciclo de vida de una reserva (6 estados):** Toda solicitud transita exclusivamente por: `Pendiente de aprobación`, `Aprobada`, `En curso`, `Devuelta`, `Rechazada` y `Cancelada`.
