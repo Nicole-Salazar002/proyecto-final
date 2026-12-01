@@ -175,7 +175,7 @@ Estas variables van en `client/src/styles/tokens.css` y se importan una sola vez
 - Horarios en bloques de 30 minutos, formato 24 h. Retiro permitido de `08:30` a `17:00`; devolución hasta `17:20`; el último turno para iniciar o retirar es `17:00`.
 - Deshabilita sábados, domingos y feriados configurados. Si el rango cruza un día no operativo, muestra «No hay retiro los sábados, domingos ni feriados» y no consultes disponibilidad.
 - Entre la devolución de una unidad y la siguiente reserva hay `30 min` de margen técnico; el sistema no ofrece ese hueco.
-- Si un ítem tiene horario extendido configurado, muestra la etiqueta «Horario extendido» y permite el rango excepcional; no lo ocultes.
+- Si un ítem tiene horario extendido configurado (hasta las `04:00`), muestra la etiqueta «Horario extendido» y permite el rango excepcional; no lo ocultes.
 - Mientras consulta, muestra «Cargando disponibilidad…»; si falla, muestra el error y un botón «Reintentar».
 - El resumen del rango se muestra siempre: «Retiro: mar 24 nov 2026 · 09:00» / «Devolución: mar 24 nov 2026 · 16:30».
 
