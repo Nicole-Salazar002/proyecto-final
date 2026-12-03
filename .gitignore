@@ -1,1 +1,27 @@
+# Datos originales del cliente (obligatorio mantener fuera del repositorio público)
 docs/fuentes/
+
+# Dependencias y compilados del frontend (React + Vite)
+node_modules/
+client/node_modules/
+dist/
+client/dist/
+.vite/
+
+# Variables de entorno y secretos locales
+.env
+.env.local
+.env.*.local
+
+# Logs y archivos temporales del sistema operativo / editores
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Respaldos comprimidos locales
+*.rar
+*.zip
