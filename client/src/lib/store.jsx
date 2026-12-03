@@ -1,0 +1,860 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createSeedState } from "../data/seed";
+import { CATEGORIES, getResource, getUnit, setRuntimeResources } from "../data/catalog";
+import {
+  MAX_CART_AGE_MS,
+  addDaysISO,
+  nextBusinessDay,
+  parseDateTime,
+  todayISO,
+  validateRange,
+} from "./dates";
+import {
+  findApprovalConflicts,
+  getOrderRange,
+  getUnitAvailability,
+  getUnitReservations,
+  isBlockingOrder,
+  orderHasUnit,
+} from "./availability";
+
+const STORAGE_KEY = "cocoa-reserva-state-v1";
+const StoreContext = createContext(null);
+
+function hydrateState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createSeedState();
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.version !== 1) return createSeedState();
+    // Completa estructuras nuevas sin perder datos del usuario.
+    return {
+      ...createSeedState(),
+      ...parsed,
+      cart: parsed.cart || { items: [], note: "", updatedAt: null },
+      draftRange: parsed.draftRange || createSeedState().draftRange,
+    };
+  } catch {
+    return createSeedState();
+  }
+}
+
+function uniqueId(prefix) {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function slugify(value) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")
+    .slice(0, 48);
+}
+
+function emailSubject(type, order) {
+  switch (type) {
+    case "approved":
+      return `Tu reserva ${order.id} fue aprobada`;
+    case "rejected":
+      return `Tu reserva ${order.id} fue rechazada`;
+    case "cancelled":
+      return `Tu reserva ${order.id} fue cancelada`;
+    case "no_pickup":
+      return `Tu reserva ${order.id} fue cerrada por no retirado`;
+    case "late":
+      return "Devolución pendiente: 30 minutos de retraso";
+    case "in_progress":
+      return `Retiro registrado para ${order.id}`;
+    case "returned":
+      return `Devolución registrada para ${order.id}`;
+    default:
+      return `Recibimos tu solicitud ${order.id}`;
+  }
+}
+
+function emailBody(type, order, detail = "") {
+  switch (type) {
+    case "approved":
+      return "La orden completa fue aprobada. Descarga tu comprobante y retira en bodega.";
+    case "rejected":
+      return `El administrador rechazó la orden. Motivo: ${detail || "No especificado"}.`;
+    case "cancelled":
+      return "La reserva se canceló y los ítems quedaron libres.";
+    case "no_pickup":
+      return "No se registró el retiro dentro de la tolerancia de 30 minutos. La orden se cerró como Cancelada con motivo No retirado.";
+    case "late":
+      return "No registramos la devolución de la orden. Contacta a Bodega COCOA.";
+    case "in_progress":
+      return "El retiro quedó registrado. Recuerda devolver los ítems a la hora acordada.";
+    case "returned":
+      return "La devolución quedó registrada. Gracias por cuidar el equipo.";
+    default:
+      return "Tu solicitud está Pendiente de aprobación. Espera el correo de Bodega COCOA antes de retirar.";
+  }
+}
+
+function buildEmail(type, order, user, detail = "") {
+  return {
+    id: uniqueId("mail"),
+    orderId: order.id,
+    to: user?.email || "bodega@usfq.edu.ec",
+    subject: emailSubject(type, order),
+    body: emailBody(type, order, detail),
+    type,
+    at: new Date().toISOString(),
+  };
+}
+
+function pushHistory(order, event, by, detail = "") {
+  return {
+    ...order,
+    history: [
+      ...order.history,
+      { at: new Date().toISOString(), event, by, detail },
+    ],
+  };
+}
+
+export function StoreProvider({ children }) {
+  const [state, setState] = useState(hydrateState);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // El prototipo puede seguir funcionando aunque el navegador bloquee localStorage.
+    }
+  }, [state]);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setState((prev) => {
+        if (!prev.cart.items.length || !prev.cart.updatedAt) return prev;
+        const age = Date.now() - new Date(prev.cart.updatedAt).getTime();
+        if (age <= MAX_CART_AGE_MS) return prev;
+        return {
+          ...prev,
+          cart: { items: [], note: "", updatedAt: null },
+          lastCartExpired: true,
+        };
+      });
+    }, 30000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const currentUser = useMemo(
+    () => state.users.find((user) => user.id === state.session.userId) || null,
+    [state.users, state.session.userId]
+  );
+
+  const isAdminView = state.session.view === "admin" && currentUser?.role === "admin";
+
+  // Mantiene sincronizado el catálogo resoluble por id con las ediciones del
+  // panel (nuevas unidades, estados, recursos agregados).
+  setRuntimeResources(state.resources);
+
+  const login = useCallback(
+    ({ email, password, view = "student" }) => {
+      const normalized = (email || "").trim().toLowerCase();
+      if (!/^[^@\s]+@(estud\.usfq\.edu\.ec|usfq\.edu\.ec)$/i.test(normalized)) {
+        return { ok: false, error: "email" };
+      }
+      if (!password) return { ok: false, error: "password" };
+      const user = state.users.find((candidate) => candidate.email.toLowerCase() === normalized);
+      if (!user) return { ok: false, error: "not-found" };
+      if (view === "admin" && user.role !== "admin") return { ok: false, error: "not-admin" };
+      const nextView = user.role === "admin" ? "admin" : "student";
+      setState((prev) => ({
+        ...prev,
+        session: {
+          userId: user.id,
+          view: nextView,
+          returnUserId: nextView === "admin" ? prev.session.userId || "u-ricardo" : user.id,
+        },
+      }));
+      return { ok: true, user };
+    },
+    [state.users]
+  );
+
+  const demoLogin = useCallback(
+    (role = "student") => {
+      const email =
+        role === "admin" ? "bodega@usfq.edu.ec" : "ricardo.quezada@estud.usfq.edu.ec";
+      return login({ email, password: "demo1234", view: role });
+    },
+    [login]
+  );
+
+  const logout = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      session: { userId: null, view: "student", returnUserId: "u-ricardo" },
+    }));
+  }, []);
+
+  const switchView = useCallback(
+    (view) => {
+      setState((prev) => {
+        if (view === "admin") {
+          const admin = prev.users.find((user) => user.role === "admin");
+          if (!admin) return prev;
+          return {
+            ...prev,
+            session: {
+              userId: admin.id,
+              view: "admin",
+              returnUserId: prev.session.userId || prev.session.returnUserId || "u-ricardo",
+            },
+          };
+        }
+        const studentId = prev.session.returnUserId || "u-ricardo";
+        return {
+          ...prev,
+          session: { userId: studentId, view: "student", returnUserId: studentId },
+        };
+      });
+    },
+    []
+  );
+
+  const setLang = useCallback((lang) => {
+    setState((prev) => ({ ...prev, lang }));
+  }, []);
+
+  const setDraftRange = useCallback((range) => {
+    setState((prev) => ({ ...prev, draftRange: { ...prev.draftRange, ...range } }));
+  }, []);
+
+  const addToCart = useCallback(
+    (resourceId, unitId) => {
+      const resource = getResource(resourceId);
+      const unit = getUnit(resourceId, unitId);
+      if (!resource || !unit) return { ok: false, error: "missing" };
+      const range = state.draftRange;
+      const validation = validateRange(range, state.lang);
+      if (!validation.valid) return { ok: false, error: "range" };
+      const availability = getUnitAvailability(resource, unit, validation, state.orders);
+      if (!availability.available) return { ok: false, error: availability.reason };
+      if (state.cart.items.some((item) => item.unitId === unitId)) {
+        return { ok: false, error: "duplicate" };
+      }
+      const item = {
+        id: uniqueId("cart"),
+        resourceId,
+        unitId,
+        name: resource.name,
+        unitLabel: unit.label,
+        kind: resource.kind,
+        addedAt: new Date().toISOString(),
+      };
+      setState((prev) => ({
+        ...prev,
+        cart: {
+          ...prev.cart,
+          items: [...prev.cart.items, item],
+          updatedAt: new Date().toISOString(),
+        },
+      }));
+      return { ok: true, item };
+    },
+    [state.cart.items, state.draftRange, state.lang, state.orders]
+  );
+
+  const removeCartItem = useCallback((itemId) => {
+    setState((prev) => ({
+      ...prev,
+      cart: {
+        ...prev.cart,
+        items: prev.cart.items.filter((item) => item.id !== itemId),
+        updatedAt: new Date().toISOString(),
+      },
+    }));
+  }, []);
+
+  const setCartNote = useCallback((note) => {
+    setState((prev) => ({
+      ...prev,
+      cart: { ...prev.cart, note: note.slice(0, 500), updatedAt: new Date().toISOString() },
+    }));
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      cart: { items: [], note: "", updatedAt: null },
+    }));
+  }, []);
+
+  const clearCartExpiredFlag = useCallback(() => {
+    setState((prev) => ({ ...prev, lastCartExpired: false }));
+  }, []);
+
+  const submitRequest = useCallback(() => {
+    if (!currentUser) return { ok: false, error: "auth" };
+    if (currentUser.blockedUntil && currentUser.blockedUntil >= todayISO()) {
+      return { ok: false, error: "blocked" };
+    }
+    if (!state.cart.items.length) return { ok: false, error: "empty" };
+    const validation = validateRange(state.draftRange, state.lang);
+    if (!validation.valid) return { ok: false, error: "range" };
+    const unavailable = [];
+    for (const item of state.cart.items) {
+      const resource = getResource(item.resourceId);
+      const unit = getUnit(item.resourceId, item.unitId);
+      if (!resource || !unit) {
+        unavailable.push(item);
+        continue;
+      }
+      const availability = getUnitAvailability(resource, unit, validation, state.orders);
+      if (!availability.available) unavailable.push({ ...item, reason: availability.reason });
+    }
+    if (unavailable.length) return { ok: false, error: "unavailable", items: unavailable };
+
+    const orderId = `RES-${String(state.nextOrderNumber).padStart(4, "0")}`;
+    const order = {
+      id: orderId,
+      userId: currentUser.id,
+      status: "pending",
+      fromDate: state.draftRange.fromDate,
+      fromTime: state.draftRange.fromTime,
+      toDate: state.draftRange.toDate,
+      toTime: state.draftRange.toTime,
+      items: state.cart.items.map((item) => ({
+        id: uniqueId("item"),
+        resourceId: item.resourceId,
+        unitId: item.unitId,
+        name: item.name,
+        unitLabel: item.unitLabel,
+        kind: item.kind,
+      })),
+      note: state.cart.note,
+      createdAt: new Date().toISOString(),
+      history: [
+        {
+          at: new Date().toISOString(),
+          event: "created",
+          by: currentUser.name,
+          detail: "",
+        },
+      ],
+      rejectionReason: "",
+      cancellationReason: "",
+    };
+    setState((prev) => ({
+      ...prev,
+      orders: [order, ...prev.orders],
+      cart: { items: [], note: "", updatedAt: null },
+      nextOrderNumber: prev.nextOrderNumber + 1,
+      emails: [buildEmail("created", order, currentUser), ...prev.emails].slice(0, 60),
+    }));
+    return { ok: true, order };
+  }, [currentUser, state.cart, state.draftRange, state.lang, state.nextOrderNumber, state.orders]);
+
+  const cancelOrder = useCallback(
+    (orderId) => {
+      const order = state.orders.find((candidate) => candidate.id === orderId);
+      if (!order || !currentUser) return { ok: false, error: "missing" };
+      if (order.userId !== currentUser.id) return { ok: false, error: "permission" };
+      if (!["pending", "approved"].includes(order.status)) {
+        return { ok: false, error: "status" };
+      }
+      const range = getOrderRange(order);
+      if (!range) return { ok: false, error: "range" };
+      if (range.start.getTime() - Date.now() < 60 * 60 * 1000) {
+        return { ok: false, error: "too-late" };
+      }
+      const updated = {
+        ...pushHistory(order, "cancelled", currentUser.name, "Cancelada por el usuario"),
+        status: "cancelled",
+        cancellationReason: "Cancelada por el usuario",
+      };
+      setState((prev) => ({
+        ...prev,
+        orders: prev.orders.map((candidate) => (candidate.id === orderId ? updated : candidate)),
+        emails: [buildEmail("cancelled", updated, currentUser), ...prev.emails].slice(0, 60),
+      }));
+      return { ok: true, order: updated };
+    },
+    [currentUser, state.orders]
+  );
+
+  const adminName = currentUser?.name || "Bodega COCOA";
+
+  const approveOrder = useCallback(
+    (orderId) => {
+      const order = state.orders.find((candidate) => candidate.id === orderId);
+      if (!order) return { ok: false, error: "missing" };
+      if (order.status !== "pending") return { ok: false, error: "status" };
+      if (!order.items.length) return { ok: false, error: "empty" };
+      const conflicts = findApprovalConflicts(order, state.orders, state.resources);
+      if (conflicts.length) return { ok: false, error: "conflict", conflicts };
+      const requester = state.users.find((user) => user.id === order.userId);
+      const updated = {
+        ...pushHistory(order, "approved", adminName),
+        status: "approved",
+      };
+      setState((prev) => ({
+        ...prev,
+        orders: prev.orders.map((candidate) => (candidate.id === orderId ? updated : candidate)),
+        emails: [buildEmail("approved", updated, requester), ...prev.emails].slice(0, 60),
+      }));
+      return { ok: true, order: updated, requester };
+    },
+    [adminName, state.orders, state.resources, state.users]
+  );
+
+  const rejectOrder = useCallback(
+    (orderId, reason) => {
+      const order = state.orders.find((candidate) => candidate.id === orderId);
+      if (!order) return { ok: false, error: "missing" };
+      if (order.status !== "pending") return { ok: false, error: "status" };
+      if (!reason?.trim()) return { ok: false, error: "reason" };
+      const requester = state.users.find((user) => user.id === order.userId);
+      const updated = {
+        ...pushHistory(order, "rejected", adminName, reason.trim()),
+        status: "rejected",
+        rejectionReason: reason.trim(),
+      };
+      setState((prev) => ({
+        ...prev,
+        orders: prev.orders.map((candidate) => (candidate.id === orderId ? updated : candidate)),
+        emails: [buildEmail("rejected", updated, requester, reason.trim()), ...prev.emails].slice(0, 60),
+      }));
+      return { ok: true, order: updated, requester };
+    },
+    [adminName, state.orders, state.users]
+  );
+
+  const setOrderStatus = useCallback(
+    (orderId, status) => {
+      const order = state.orders.find((candidate) => candidate.id === orderId);
+      if (!order) return { ok: false, error: "missing" };
+      const allowed = {
+        approved: ["in_progress", "cancelled"],
+        in_progress: ["returned", "cancelled"],
+        pending: ["cancelled"],
+      };
+      if (!allowed[order.status]?.includes(status)) return { ok: false, error: "status" };
+      const event = status === "in_progress" ? "in_progress" : status === "returned" ? "returned" : "cancelled";
+      const requester = state.users.find((user) => user.id === order.userId);
+      const updated = {
+        ...pushHistory(order, event, adminName),
+        status,
+        cancellationReason: status === "cancelled" ? "Cancelada por administración" : order.cancellationReason,
+      };
+      setState((prev) => ({
+        ...prev,
+        orders: prev.orders.map((candidate) => (candidate.id === orderId ? updated : candidate)),
+        emails: [buildEmail(event, updated, requester), ...prev.emails].slice(0, 60),
+      }));
+      return { ok: true, order: updated };
+    },
+    [adminName, state.orders, state.users]
+  );
+
+  const noPickupOrder = useCallback(
+    (orderId) => {
+      const order = state.orders.find((candidate) => candidate.id === orderId);
+      if (!order) return { ok: false, error: "missing" };
+      if (!["pending", "approved"].includes(order.status)) return { ok: false, error: "status" };
+      const requester = state.users.find((user) => user.id === order.userId);
+      const updated = {
+        ...pushHistory(order, "no_pickup", adminName),
+        status: "cancelled",
+        cancellationReason: "No retirado",
+      };
+      setState((prev) => ({
+        ...prev,
+        orders: prev.orders.map((candidate) => (candidate.id === orderId ? updated : candidate)),
+        emails: [buildEmail("no_pickup", updated, requester), ...prev.emails].slice(0, 60),
+      }));
+      return { ok: true, order: updated };
+    },
+    [adminName, state.orders, state.users]
+  );
+
+  const registerLate = useCallback(
+    (orderId) => {
+      const order = state.orders.find((candidate) => candidate.id === orderId);
+      if (!order) return { ok: false, error: "missing" };
+      if (!["approved", "in_progress"].includes(order.status)) return { ok: false, error: "status" };
+      const requester = state.users.find((user) => user.id === order.userId);
+      const incident = {
+        id: uniqueId("inc"),
+        type: "retraso",
+        note: "Devolución fuera de la tolerancia de 30 minutos.",
+        at: new Date().toISOString(),
+        points: 10,
+      };
+      const updatedOrder = pushHistory(order, "late", adminName, "Alerta de 30 minutos de retraso");
+      setState((prev) => ({
+        ...prev,
+        orders: prev.orders.map((candidate) => (candidate.id === orderId ? updatedOrder : candidate)),
+        users: prev.users.map((user) =>
+          user.id === order.userId
+            ? {
+                ...user,
+                reliability: Math.max(0, user.reliability - 10),
+                incidents: [incident, ...user.incidents],
+                blockedUntil: addDaysISO(todayISO(), 14),
+              }
+            : user
+        ),
+        emails: [buildEmail("late", updatedOrder, requester), ...prev.emails].slice(0, 60),
+      }));
+      return { ok: true, order: updatedOrder };
+    },
+    [adminName, state.orders, state.users]
+  );
+
+  const removeOrderItem = useCallback(
+    (orderId, itemId) => {
+      const order = state.orders.find((candidate) => candidate.id === orderId);
+      if (!order) return { ok: false, error: "missing" };
+      if (order.status !== "pending") return { ok: false, error: "status" };
+      const updated = pushHistory(
+        { ...order, items: order.items.filter((item) => item.id !== itemId) },
+        "edited",
+        adminName,
+        "Ítem eliminado del carrito"
+      );
+      setState((prev) => ({
+        ...prev,
+        orders: prev.orders.map((candidate) => (candidate.id === orderId ? updated : candidate)),
+      }));
+      return { ok: true, order: updated };
+    },
+    [adminName, state.orders]
+  );
+
+  const reassignOrderItem = useCallback(
+    (orderId, itemId, newUnitId) => {
+      const order = state.orders.find((candidate) => candidate.id === orderId);
+      if (!order) return { ok: false, error: "missing" };
+      if (order.status !== "pending") return { ok: false, error: "status" };
+      const item = order.items.find((candidate) => candidate.id === itemId);
+      if (!item) return { ok: false, error: "item" };
+      const resource = state.resources.find((candidate) => candidate.id === item.resourceId);
+      const unit = resource?.units.find((candidate) => candidate.id === newUnitId);
+      if (!resource || !unit) return { ok: false, error: "unit" };
+      const range = getOrderRange(order);
+      const availability = getUnitAvailability(resource, unit, range, state.orders.filter((o) => o.id !== orderId));
+      if (!availability.available) return { ok: false, error: "unavailable" };
+      const updated = pushHistory(
+        {
+          ...order,
+          items: order.items.map((candidate) =>
+            candidate.id === itemId
+              ? { ...candidate, unitId: unit.id, unitLabel: unit.label }
+              : candidate
+          ),
+        },
+        "edited",
+        adminName,
+        `Unidad reasignada a ${unit.label}`
+      );
+      setState((prev) => ({
+        ...prev,
+        orders: prev.orders.map((candidate) => (candidate.id === orderId ? updated : candidate)),
+      }));
+      return { ok: true, order: updated };
+    },
+    [adminName, state.orders, state.resources]
+  );
+
+  const setUnitStatus = useCallback(
+    (resourceId, unitId, status) => {
+      const resource = state.resources.find((candidate) => candidate.id === resourceId);
+      const unit = resource?.units.find((candidate) => candidate.id === unitId);
+      if (!resource || !unit) return { ok: false, error: "missing" };
+      if (status !== "available") {
+        const reservations = getUnitReservations(resourceId, unitId, state.orders);
+        const future = reservations.some((order) => {
+          const range = getOrderRange(order);
+          return range && range.end.getTime() > Date.now();
+        });
+        if (future) return { ok: false, error: "active-reservations" };
+      }
+      setState((prev) => ({
+        ...prev,
+        resources: prev.resources.map((candidate) =>
+          candidate.id === resourceId
+            ? {
+                ...candidate,
+                units: candidate.units.map((u) => (u.id === unitId ? { ...u, status } : u)),
+              }
+            : candidate
+        ),
+      }));
+      return { ok: true };
+    },
+    [state.orders, state.resources]
+  );
+
+  const addUnit = useCallback(
+    (resourceId) => {
+      const resource = state.resources.find((candidate) => candidate.id === resourceId);
+      if (!resource || resource.kind === "space") return { ok: false, error: "space" };
+      const numbers = resource.units
+        .map((unit) => Number(unit.label.replace("#", "")))
+        .filter((n) => Number.isFinite(n));
+      const next = (numbers.length ? Math.max(...numbers) : 0) + 1;
+      const unit = {
+        id: `${resourceId}-u${String(next).padStart(2, "0")}-${Math.random().toString(36).slice(2, 5)}`,
+        label: `#${String(next).padStart(2, "0")}`,
+        status: "available",
+      };
+      setState((prev) => ({
+        ...prev,
+        resources: prev.resources.map((candidate) =>
+          candidate.id === resourceId ? { ...candidate, units: [...candidate.units, unit] } : candidate
+        ),
+      }));
+      return { ok: true, unit };
+    },
+    [state.resources]
+  );
+
+  const addResource = useCallback((payload) => {
+    const baseId = slugify(payload.nameEs || "recurso");
+    let id = baseId || uniqueId("recurso");
+    if (state.resources.some((resource) => resource.id === id)) id = `${id}-${Date.now().toString(36)}`;
+    const kind = payload.kind === "space" ? "space" : "equipment";
+    const units =
+      kind === "space"
+        ? [{ id: `${id}-space`, label: "Espacio", status: "available" }]
+        : Array.from({ length: Math.max(1, Number(payload.units) || 1) }, (_, index) => ({
+            id: `${id}-u${String(index + 1).padStart(2, "0")}`,
+            label: `#${String(index + 1).padStart(2, "0")}`,
+            status: "available",
+          }));
+    const resource = {
+      id,
+      kind,
+      categoryKey: payload.categoryKey || (kind === "space" ? "espacios" : "camaras"),
+      category: CATEGORIES[payload.categoryKey] || CATEGORIES.camaras,
+      name: { es: payload.nameEs, en: payload.nameEn || payload.nameEs },
+      description: {
+        es: payload.descriptionEs || "",
+        en: payload.descriptionEn || payload.descriptionEs || "",
+      },
+      image: payload.image || null,
+      capacity: kind === "space" ? Number(payload.capacity) || null : null,
+      location: payload.location || "",
+      soloProfesores: Boolean(payload.soloProfesores),
+      extendedHours: Boolean(payload.extendedHours),
+      popular: false,
+      units,
+    };
+    setState((prev) => ({ ...prev, resources: [resource, ...prev.resources] }));
+    return { ok: true, resource };
+  }, [state.resources]);
+
+  const updateResource = useCallback((resourceId, payload) => {
+    setState((prev) => ({
+      ...prev,
+      resources: prev.resources.map((resource) =>
+        resource.id === resourceId
+          ? {
+              ...resource,
+              name: { es: payload.nameEs ?? resource.name.es, en: payload.nameEn ?? resource.name.en },
+              description: {
+                es: payload.descriptionEs ?? resource.description.es,
+                en: payload.descriptionEn ?? resource.description.en,
+              },
+              categoryKey: payload.categoryKey ?? resource.categoryKey,
+              category: CATEGORIES[payload.categoryKey] || resource.category,
+              soloProfesores:
+                payload.soloProfesores === undefined
+                  ? resource.soloProfesores
+                  : Boolean(payload.soloProfesores),
+              extendedHours:
+                payload.extendedHours === undefined
+                  ? resource.extendedHours
+                  : Boolean(payload.extendedHours),
+              capacity:
+                payload.capacity === undefined ? resource.capacity : Number(payload.capacity) || null,
+              location: payload.location ?? resource.location,
+            }
+          : resource
+      ),
+    }));
+    return { ok: true };
+  }, []);
+
+  const addUser = useCallback(
+    (payload) => {
+      const email = (payload.email || "").trim().toLowerCase();
+      if (!/^[^@\s]+@(estud\.usfq\.edu\.ec|usfq\.edu\.ec)$/i.test(email)) {
+        return { ok: false, error: "email" };
+      }
+      if (state.users.some((user) => user.email.toLowerCase() === email)) {
+        return { ok: false, error: "duplicate" };
+      }
+      if (!payload.name?.trim()) return { ok: false, error: "name" };
+      const role = payload.role || "student";
+      const user = {
+        id: uniqueId("u"),
+        name: payload.name.trim(),
+        email,
+        role,
+        semester: role === "student" ? Number(payload.semester) || 1 : null,
+        subjects: role === "student" ? payload.subjects || [] : [],
+        usageLevel: payload.usageLevel || "Medio",
+        reliability: 100,
+        incidents: [],
+        blockedUntil: null,
+        createdAt: new Date().toISOString(),
+      };
+      setState((prev) => ({ ...prev, users: [...prev.users, user] }));
+      return { ok: true, user };
+    },
+    [state.users]
+  );
+
+  const updateUser = useCallback(
+    (userId, payload) => {
+      const email = payload.email?.trim().toLowerCase();
+      if (email && !/^[^@\s]+@(estud\.usfq\.edu\.ec|usfq\.edu\.ec)$/i.test(email)) {
+        return { ok: false, error: "email" };
+      }
+      if (
+        email &&
+        state.users.some((user) => user.id !== userId && user.email.toLowerCase() === email)
+      ) {
+        return { ok: false, error: "duplicate" };
+      }
+      setState((prev) => ({
+        ...prev,
+        users: prev.users.map((user) =>
+          user.id === userId
+            ? {
+                ...user,
+                name: payload.name ?? user.name,
+                email: email ?? user.email,
+                role: payload.role ?? user.role,
+                semester:
+                  (payload.role ?? user.role) === "student"
+                    ? Number(payload.semester ?? user.semester) || 1
+                    : null,
+                subjects: payload.subjects ?? user.subjects,
+                usageLevel: payload.usageLevel ?? user.usageLevel,
+              }
+            : user
+        ),
+      }));
+      return { ok: true };
+    },
+    [state.users]
+  );
+
+  const addIncident = useCallback((userId, { type, note, points = 10 }) => {
+    const incident = {
+      id: uniqueId("inc"),
+      type,
+      note: note?.trim() || "",
+      at: new Date().toISOString(),
+      points,
+    };
+    setState((prev) => ({
+      ...prev,
+      users: prev.users.map((user) =>
+        user.id === userId
+          ? {
+              ...user,
+              reliability: Math.max(0, user.reliability - points),
+              incidents: [incident, ...user.incidents],
+            }
+          : user
+      ),
+    }));
+    return { ok: true, incident };
+  }, []);
+
+  const blockUser = useCallback(
+    (userId, days = 14) => {
+      const user = state.users.find((candidate) => candidate.id === userId);
+      if (!user) return { ok: false, error: "missing" };
+      if (user.role === "admin") return { ok: false, error: "admin" };
+      const until = addDaysISO(todayISO(), days);
+      setState((prev) => ({
+        ...prev,
+        users: prev.users.map((candidate) =>
+          candidate.id === userId ? { ...candidate, blockedUntil: until } : candidate
+        ),
+      }));
+      return { ok: true, until };
+    },
+    [state.users]
+  );
+
+  const unblockUser = useCallback((userId) => {
+    setState((prev) => ({
+      ...prev,
+      users: prev.users.map((user) =>
+        user.id === userId ? { ...user, blockedUntil: null } : user
+      ),
+    }));
+    return { ok: true };
+  }, []);
+
+  const resetDemo = useCallback(() => {
+    const seed = createSeedState();
+    setState(seed);
+    return { ok: true };
+  }, []);
+
+  const value = {
+    state,
+    currentUser,
+    isAdminView,
+    login,
+    demoLogin,
+    logout,
+    switchView,
+    setLang,
+    setDraftRange,
+    addToCart,
+    removeCartItem,
+    setCartNote,
+    clearCart,
+    clearCartExpiredFlag,
+    submitRequest,
+    cancelOrder,
+    approveOrder,
+    rejectOrder,
+    setOrderStatus,
+    noPickupOrder,
+    registerLate,
+    removeOrderItem,
+    reassignOrderItem,
+    setUnitStatus,
+    addUnit,
+    addResource,
+    updateResource,
+    addUser,
+    updateUser,
+    addIncident,
+    blockUser,
+    unblockUser,
+    resetDemo,
+    // utilidades expuestas para las pantallas
+    getUnitAvailability,
+    getUnitReservations,
+    isBlockingOrder,
+    orderHasUnit,
+    parseDateTime,
+    nextBusinessDay,
+  };
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore() {
+  const context = useContext(StoreContext);
+  if (!context) throw new Error("useStore debe usarse dentro de StoreProvider");
+  return context;
+}
